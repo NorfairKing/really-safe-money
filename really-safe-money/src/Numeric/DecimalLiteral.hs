@@ -261,11 +261,15 @@ toRational (DecimalLiteral mSign m e) =
 -- >>> fromRatio (1 % 3)
 -- Nothing
 --
--- The @S.insert@ that records seen remainders only feeds the repetend check;
--- eliding it ('ElideCall') just makes a repeating decimal terminate via the
--- digit limit instead, with the identical 'Nothing' result, so it is an
--- equivalent mutant.
+-- The set of seen remainders only feeds the repetend check.
+-- A repeating decimal never reaches a zero remainder, so without that check
+-- it still terminates via the digit limit, with the identical 'Nothing'
+-- result.
+-- Mutants that stop recording remainders ('ElideCall' on the insert) or
+-- replace the set with the empty set ('ConstConstructor') are therefore
+-- equivalent.
 {-# ANN fromRatio ("DisableMutation: ElideCall" :: String) #-}
+{-# ANN fromRatio ("DisableMutation: ConstConstructor" :: String) #-}
 fromRatio :: Ratio Natural -> Maybe DecimalLiteral
 fromRatio = fromRationalRepetendLimited 256
   where

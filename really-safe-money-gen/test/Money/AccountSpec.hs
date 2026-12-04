@@ -432,6 +432,13 @@ spec = modifyMaxSuccess (* 100) . modifyMaxSize (* 3) $ do
       Account.fraction RoundNearest (Positive (Amount 20)) (-1 % 6)
         `shouldBe` (Just (Negative (Amount 3)), -3 % 20)
 
+    it "rounds to the nearest account the same way for a fraction and its negation" $
+      forAllValid $ \account ->
+        forAllValid $ \requestedFraction ->
+          let (mFractionalAccount, actualFraction) = Account.fraction RoundNearest account requestedFraction
+           in Account.fraction RoundNearest account (negate requestedFraction)
+                `shouldBe` (Account.negate <$> mFractionalAccount, negate actualFraction)
+
     it "negates the result when fractioning a positive account by a negative fraction" $
       Account.fraction RoundNearest (Positive (Amount 100)) ((-1) % 2)
         `shouldBe` (Just (Negative (Amount 50)), (-1) % 2)
