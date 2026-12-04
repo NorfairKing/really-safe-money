@@ -516,8 +516,8 @@ fraction rounding account f =
           RoundUp -> RoundDown
           RoundDown -> RoundUp
           RoundNearest -> RoundNearest
-        EQ -> rounding
-        GT -> rounding
+        -- A zero fraction does not round, so EQ can use either rounding.
+        _ -> rounding
       (ma, ar) = fractionRatio ro account af
       r = (realToFrac :: Ratio Natural -> Rational) ar
    in case compare f 0 of

@@ -6,6 +6,7 @@ module Money.MultiAmountSpec (spec) where
 
 import Data.GenValidity.Vector ()
 import qualified Data.Map.Strict as M
+import Data.Ratio ((%))
 import Data.Vector (Vector)
 import qualified Data.Vector as V
 import Money.Amount (Amount (..), Rounding (..))
@@ -141,7 +142,29 @@ spec = do
                   Nothing -> expectationFailure "Should have succeeded"
                   Just result -> MultiAmount.lookupAmount currency result `shouldBe` rest
 
+      it "keeps the other currencies when subtracting less than the full amount" $ do
+        let chf = Currency "CHF" (QuantisationFactor 20)
+        let usd = Currency "USD" (QuantisationFactor 100)
+        MultiAmount.subtractAmount (MultiAmount (M.fromList [(chf, Amount 2), (usd, Amount 3)])) chf (Amount 1)
+          `shouldBe` Just (MultiAmount (M.fromList [(chf, Amount 1), (usd, Amount 3)]))
+
     describe "convertAll" $ do
+      it "reports rounding down when rounding down" $ do
+        let qf = QuantisationFactor 1
+        MultiAmount.convertAll RoundDown qf (const (ConversionRate (3 % 2), qf)) (MultiAmount.fromAmount () (Amount 1))
+          `shouldBe` (Just (Amount 1), RoundedDown)
+
+      it "reports rounding up when rounding up" $ do
+        let qf = QuantisationFactor 1
+        MultiAmount.convertAll RoundUp qf (const (ConversionRate (3 % 2), qf)) (MultiAmount.fromAmount () (Amount 1))
+          `shouldBe` (Just (Amount 2), RoundedUp)
+
+      it "reports not rounding when no rounding is necessary" $
+        forAllValid $ \rounding -> do
+          let qf = QuantisationFactor 1
+          MultiAmount.convertAll rounding qf (const (ConversionRate 1, qf)) (MultiAmount.fromAmount () (Amount 1))
+            `shouldBe` (Just (Amount 1), DidNotRound)
+
       it "succeeds when the converted total equals exactly maxBound" $
         forAllValid $ \rounding -> do
           let qf = QuantisationFactor 1

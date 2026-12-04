@@ -308,6 +308,13 @@ spec = forallCurrencies $ \(Proxy :: Proxy currency) -> do
     it "produces valid amounts" $
       producesValid3 fraction
 
+    it "delegates to Account.fraction" $
+      forAllValid $ \rounding ->
+        forAllValid $ \a ->
+          forAllValid $ \f ->
+            let (ma, r) = Account.fraction rounding (AccountOf.toAccount a) f
+             in fraction rounding a f `shouldBe` (AccountOf.fromAccount <$> ma, r)
+
     it "multiplying by one is the identity" $
       forAllValid $ \a ->
         fst (fraction RoundNearest a 1) `shouldBe` Just a

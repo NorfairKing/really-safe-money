@@ -6,6 +6,7 @@ module Money.MultiAccountSpec (spec) where
 
 import Data.GenValidity.Vector ()
 import qualified Data.Map.Strict as M
+import Data.Ratio ((%))
 import Data.Vector (Vector)
 import qualified Data.Vector as V
 import Money.Account (Account (..), Rounding (..))
@@ -203,7 +204,35 @@ spec = do
             MultiAccount.subtractAccount m cur (Negative (Amount 0))
               `shouldBe` Just m
 
+      it "keeps the other currencies when subtracting less than the full account" $ do
+        let chf = Currency "CHF" (QuantisationFactor 20)
+        let usd = Currency "USD" (QuantisationFactor 100)
+        MultiAccount.subtractAccount (MultiAccount (M.fromList [(chf, Positive (Amount 2)), (usd, Positive (Amount 3))])) chf (Positive (Amount 1))
+          `shouldBe` Just (MultiAccount (M.fromList [(chf, Positive (Amount 1)), (usd, Positive (Amount 3))]))
+
+      it "keeps the other currencies when subtracting from a missing currency" $ do
+        let chf = Currency "CHF" (QuantisationFactor 20)
+        let usd = Currency "USD" (QuantisationFactor 100)
+        MultiAccount.subtractAccount (MultiAccount (M.fromList [(usd, Positive (Amount 3))])) chf (Positive (Amount 1))
+          `shouldBe` Just (MultiAccount (M.fromList [(chf, Negative (Amount 1)), (usd, Positive (Amount 3))]))
+
     describe "convertAll" $ do
+      it "reports rounding down when rounding down" $ do
+        let qf = QuantisationFactor 1
+        MultiAccount.convertAll RoundDown qf (const (ConversionRate (3 % 2), qf)) (MultiAccount.fromAccount () (Positive (Amount 1)))
+          `shouldBe` (Just (Positive (Amount 1)), RoundedDown)
+
+      it "reports rounding up when rounding up" $ do
+        let qf = QuantisationFactor 1
+        MultiAccount.convertAll RoundUp qf (const (ConversionRate (3 % 2), qf)) (MultiAccount.fromAccount () (Positive (Amount 1)))
+          `shouldBe` (Just (Positive (Amount 2)), RoundedUp)
+
+      it "reports not rounding when no rounding is necessary" $
+        forAllValid $ \rounding -> do
+          let qf = QuantisationFactor 1
+          MultiAccount.convertAll rounding qf (const (ConversionRate 1, qf)) (MultiAccount.fromAccount () (Positive (Amount 1)))
+            `shouldBe` (Just (Positive (Amount 1)), DidNotRound)
+
       it "produces the right result in this example" $ do
         forAllValid $ \rounding -> do
           let qfEur = QuantisationFactor 100

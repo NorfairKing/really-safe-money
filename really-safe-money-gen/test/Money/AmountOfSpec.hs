@@ -323,6 +323,9 @@ spec = forallCurrencies $ \p@(Proxy :: Proxy currency) -> do
     it "produces valid amounts" $
       producesValid2 distribute
 
+    it "distributes a non-zero amount into zero chunks" $
+      distribute (AmountOf.fromAmount (Amount 1)) 0 `shouldBe` DistributedIntoZeroChunks
+
     it "produces results that sum up to the greater whole" $
       forAllValid $ \f ->
         forAllValid $ \a ->
@@ -354,6 +357,13 @@ spec = forallCurrencies $ \p@(Proxy :: Proxy currency) -> do
     let fraction = AmountOf.fraction @currency
     it "produces valid amounts" $
       producesValid3 fraction
+
+    it "delegates to Amount.fraction" $
+      forAllValid $ \rounding ->
+        forAllValid $ \a ->
+          forAllValid $ \f ->
+            let (ma, r) = Amount.fraction rounding (AmountOf.toAmount a) f
+             in fraction rounding a f `shouldBe` (AmountOf.fromAmount <$> ma, r)
 
     it "multiplying by one is the identity" $
       forAllValid $ \a ->

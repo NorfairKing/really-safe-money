@@ -428,6 +428,10 @@ spec = modifyMaxSuccess (* 100) . modifyMaxSize (* 3) $ do
       Account.fraction RoundNearest (Positive (Amount 101)) (1 % 100)
         `shouldBe` (Just (Positive (Amount 1)), 1 % 101)
 
+    it "rounds to the nearest account with a negative fraction" $
+      Account.fraction RoundNearest (Positive (Amount 20)) (-1 % 6)
+        `shouldBe` (Just (Negative (Amount 3)), -3 % 20)
+
     it "negates the result when fractioning a positive account by a negative fraction" $
       Account.fraction RoundNearest (Positive (Amount 100)) ((-1) % 2)
         `shouldBe` (Just (Negative (Amount 50)), (-1) % 2)
@@ -510,6 +514,15 @@ spec = modifyMaxSuccess (* 100) . modifyMaxSize (* 3) $ do
           forAllValid $ \a ->
             let cr = ConversionRate 1
              in Account.convert r qf a cr qf `shouldBe` (Just a, Just cr)
+
+    it "converts a positive account like Amount.convert converts its amount" $
+      forAllValid $ \r ->
+        forAllValid $ \qf1 ->
+          forAllValid $ \a ->
+            forAllValid $ \cr ->
+              forAllValid $ \qf2 ->
+                let (ma, mcr) = Amount.convert r qf1 a cr qf2
+                 in Account.convert r qf1 (Positive a) cr qf2 `shouldBe` (Positive <$> ma, mcr)
 
     it "produces valid amounts" $
       forAllValid $ \r ->

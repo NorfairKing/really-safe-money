@@ -30,31 +30,26 @@ forallCurrencies func = do
   d (Proxy @ADA)
 
 data CHF
-  deriving (Typeable)
 
 instance IsCurrencyType CHF where
   quantisationFactor Proxy = QuantisationFactor 20
 
 data USD
-  deriving (Typeable)
 
 instance IsCurrencyType USD where
   quantisationFactor Proxy = QuantisationFactor 100
 
 data INR
-  deriving (Typeable)
 
 instance IsCurrencyType INR where
   quantisationFactor Proxy = QuantisationFactor 1
 
 data BTC
-  deriving (Typeable)
 
 instance IsCurrencyType BTC where
   quantisationFactor Proxy = QuantisationFactor 100_000_000
 
 data ADA
-  deriving (Typeable)
 
 instance IsCurrencyType ADA where
   quantisationFactor Proxy = QuantisationFactor 1_000_000

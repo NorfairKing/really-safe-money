@@ -19,12 +19,12 @@ import Money.QuantisationFactor
 -- For example:
 --
 -- > data USD
--- >  deriving (Generic, Typeable)
+-- >  deriving (Generic)
 -- > instance IsCurrencyType USD where
 -- >   quantisationFactor Proxy = 100
 --
 -- > data BTC
--- >  deriving (Generic, Typeable)
+-- >  deriving (Generic)
 -- > instance IsCurrencyType BTC where
 -- >   quantisationFactor Proxy = 100_000_000
 class IsCurrencyType (currency :: k) where
