@@ -1,0 +1,8 @@
+packages:
+  really-safe-money
+  really-safe-money-autodocodec
+  really-safe-money-autodocodec-gen
+  really-safe-money-gen
+
+program-options
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages -O0
